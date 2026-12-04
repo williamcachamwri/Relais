@@ -201,7 +201,9 @@ class WifiRsdTunnel(userspace_tunnel.UserspaceRsdTunnel):
         super().__init__(serial=serial, autopair=False, remotepairing_fallback=True)
         self.bonjour_timeout = bonjour_timeout
 
-    async def _wifi_provider(self, serial: Optional[str], autopair: bool, remotepairing_fallback: bool = True):
+    async def _wifi_provider(
+        self, serial: Optional[str], autopair: bool, remotepairing_fallback: bool = True
+    ) -> userspace_tunnel.TunnelProvider:
         patch_windows_bonjour()
         services = await tunnel_service.get_remote_pairing_tunnel_services(
             udid=serial, bonjour_timeout=self.bonjour_timeout
@@ -212,7 +214,7 @@ class WifiRsdTunnel(userspace_tunnel.UserspaceRsdTunnel):
             )
         for extra in services[1:]:
             await extra.close()
-        return services[0], None
+        return userspace_tunnel.TunnelProvider(services[0], None)
 
     async def _aopen_locked(self) -> RemoteServiceDiscoveryService:
         original = userspace_tunnel._create_no_root_tunnel_provider
